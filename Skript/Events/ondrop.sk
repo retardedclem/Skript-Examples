@@ -1,0 +1,62 @@
+# On drop event
+
+# Avalible Values:
+# %event-dropped item%, %event-entity%, %event-entity type%, %event-item stack%, %event-location%, %event-player%, %event-player% and %event-world%
+
+
+#----------------------------------------
+
+#----------------------------------------
+
+# Player command to disable them from dropping stuff
+
+command /drops:
+	cooldown: 10 second
+	cooldown bypass: skript.drops.cooldown.bypass
+	cooldown message: &e&lDROPS &7&l→ &cYou are using this command too much
+	trigger:
+		if {drops::%uuid of player%} is not set:
+			set {drops::%uuid of player%} to true
+			send "&e&lDROPS &7&l→ &r&cItem dropping is now disabled."
+		else:
+			delete {drops::%uuid of player%}
+			send "&e&lDROPS &7&l→ &r&aItem dropping is now enabled"
+
+on drop:
+	if {drops::%uuid of player%} is true:
+		cancel event
+		send formatted "<yellow><bold>DROPS <gray><bold>→ <reset><red>You need to run <hover:show_text:'<yellow>Click to run the command!'><click:run_command:'/drops>/drops</click> to be able to drop things again." to event-player	
+
+#----------------------------------------
+
+#----------------------------------------
+
+# Dev command to show how you would use all the values
+
+on drop:
+	if event-player has permission "skript.drop.dev":
+		send "&e&lDROPS &7&l→ %nl%&dDropped Item: %event-dropped item%%nl%Entity That Dropped: %event-entity%%nl%Entity Type %event-entity type%%nl%Event-Item Stack: %event-item stack%%nl%Location: %event-location%%nl%Player: %event-player%%nl%World: %event-world%" to event-player
+		# %event-dropped item% will just say "droppped item"
+		# Event-Item stack will say the item and how much
+	
+#----------------------------------------
+
+#----------------------------------------
+
+# Dev command to show hover event of drop
+
+on drop:
+	if event-player has permission "skript.drop.dev":
+		set {_m::1} to "&e&lDROPS &7&l→ &7["
+		if name of event-item stack is set:
+			set {_m::2} to text component from name of event-item stack
+		else:
+			set {_m::2} to translate component from event-item stack
+		set hover event of {_m::2} to hover event showing event-item stack
+		set {_m::3} to "&7]"
+		set {_m} to merge components {_m::*}
+		send component {_m} to event-player
+
+#----------------------------------------
+
+#----------------------------------------
